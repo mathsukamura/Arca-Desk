@@ -1,0 +1,158 @@
+<!-- Mobile Bottom Dock -->
+<div class="mobile-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-white dark:bg-dark-card rounded-2xl shadow-lg px-2 py-2 flex items-center gap-1 transition-opacity duration-200" [class.opacity-0]="mobileOpen" [class.pointer-events-none]="mobileOpen">
+  <a routerLink="/dashboard" routerLinkActive="!bg-lime-accent/20 !text-lime-accent" class="dock-item" (click)="closeMobile()">
+    <app-icon class="w-5 h-5" name="dashboard" />
+  </a>
+  <a routerLink="/funnels" routerLinkActive="!bg-lime-accent/20 !text-lime-accent" class="dock-item" (click)="closeMobile()">
+    <app-icon class="w-5 h-5" name="funnel" />
+  </a>
+  <a routerLink="/contacts" routerLinkActive="!bg-lime-accent/20 !text-lime-accent" class="dock-item" (click)="closeMobile()">
+    <app-icon class="w-5 h-5" name="contacts" />
+  </a>
+  <a routerLink="/chat" routerLinkActive="!bg-lime-accent/20 !text-lime-accent" class="dock-item" (click)="closeMobile()">
+    <app-icon class="w-5 h-5" name="messages" />
+  </a>
+  <!-- More button opens full drawer -->
+  <button (click)="toggleMobile()" class="dock-item">
+    <app-icon class="w-5 h-5" name="dots" />
+  </button>
+</div>
+
+<!-- Mobile Backdrop -->
+@if (mobileOpen) {
+  <div
+    class="sidebar-backdrop fixed inset-0 bg-black/40 z-40"
+    (click)="closeMobile()"
+  ></div>
+}
+
+<!-- Sidebar Nav (Desktop only) -->
+<nav
+  class="sidebar-desktop fixed left-0 top-0 h-screen py-6 z-50 transition-all duration-300"
+  [class.expanded]="expanded"
+  [class.items-center]="!expanded"
+>
+  <!-- Logo -->
+  <button
+    (click)="toggle()"
+    class="flex items-center gap-3 mb-6 cursor-pointer flex-shrink-0"
+    [class.px-2]="expanded"
+    [class.justify-center]="!expanded"
+  >
+    <div class="w-11 h-11 bg-lime-accent rounded-2xl flex items-center justify-center shadow-sm flex-shrink-0">
+      <app-icon class="w-6 h-6 text-dark" name="logo" />
+    </div>
+    @if (expanded) {
+      <span class="text-gray-800 dark:text-gray-200 font-bold text-base whitespace-nowrap">Arca Desk</span>
+    }
+  </button>
+
+  <div class="sidebar-menu-scroll flex flex-col gap-1 w-full" [class.items-center]="!expanded">
+    @for (section of sections; track section.title) {
+      <!-- Section divider -->
+      @if (!$first) {
+        <div class="my-1.5 w-full" [class.px-3]="expanded">
+          @if (expanded) {
+            <p class="text-[9px] font-bold text-gray-400/60 uppercase tracking-widest mb-1">{{ section.title }}</p>
+          }
+          <div class="h-px bg-gray-300/20 dark:bg-gray-600/20"></div>
+        </div>
+      }
+
+      @for (item of section.items; track item.label) {
+        @if (item.children) {
+          <div [class.w-full]="expanded" [class.flex]="!expanded" [class.flex-col]="!expanded" [class.items-center]="!expanded">
+            <button (click)="toggleDropdown(item.label)" class="h-11 rounded-2xl flex items-center text-gray-400 hover:bg-white/60 dark:hover:bg-dark-lighter hover:text-gray-600 dark:hover:text-gray-200 transition-all cursor-pointer group relative" [class.w-full]="expanded" [class.px-3]="expanded" [class.gap-3]="expanded" [class.w-11]="!expanded" [class.justify-center]="!expanded">
+              <app-icon class="w-5 h-5" [name]="item.icon" />
+              @if (expanded) {
+                <span class="text-sm font-medium whitespace-nowrap flex-1 text-left">{{ item.label }}</span>
+                <app-icon class="w-4 h-4 transition-transform duration-200" [class.rotate-180]="isDropdownOpen(item.label)" name="chevron-down" />
+              }
+            </button>
+            @if (expanded && isDropdownOpen(item.label)) {
+              <div class="ml-5 mt-1 flex flex-col gap-0.5">
+                @for (child of item.children; track child.label) {
+                  <a [routerLink]="child.route" routerLinkActive="!text-lime-accent !font-semibold" class="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 py-1.5 px-3 rounded-lg hover:bg-white/40 dark:hover:bg-dark-lighter transition-colors cursor-pointer">{{ child.label }}</a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <a [routerLink]="item.route" routerLinkActive="!bg-white dark:!bg-dark-card !text-lime-accent !shadow-sm" class="h-11 rounded-2xl flex items-center text-gray-400 hover:bg-white/60 dark:hover:bg-dark-lighter hover:text-gray-600 dark:hover:text-gray-200 transition-all cursor-pointer group relative" [class.w-full]="expanded" [class.px-3]="expanded" [class.gap-3]="expanded" [class.w-11]="!expanded" [class.justify-center]="!expanded">
+            <app-icon class="w-5 h-5 flex-shrink-0" [name]="item.icon" />
+            @if (expanded) {
+              <span class="text-sm font-medium whitespace-nowrap">{{ item.label }}</span>
+            }
+          </a>
+        }
+      }
+    }
+  </div>
+
+  <div class="mt-auto flex-shrink-0 flex flex-col gap-1" [class.items-center]="!expanded">
+    <button (click)="logout()" class="h-11 rounded-2xl flex items-center text-red-400 hover:bg-red-500/10 hover:text-red-500 transition-all cursor-pointer" [class.w-full]="expanded" [class.px-3]="expanded" [class.gap-3]="expanded" [class.w-11]="!expanded" [class.justify-center]="!expanded">
+      <app-icon class="w-5 h-5 flex-shrink-0" name="close" />
+      @if (expanded) {
+        <span class="text-sm font-medium whitespace-nowrap">Sair</span>
+      }
+    </button>
+    <button (click)="toggle()" class="w-11 h-11 rounded-2xl flex items-center justify-center text-gray-400 hover:bg-white/60 dark:hover:bg-dark-lighter hover:text-gray-600 dark:hover:text-gray-200 transition-all cursor-pointer" [class.ml-2]="expanded">
+      <app-icon class="w-5 h-5 transition-transform duration-300" [class.rotate-180]="!expanded" name="chevron-double-left" />
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Sidebar Drawer -->
+<nav
+  class="sidebar-mobile fixed left-0 top-0 h-screen w-64 bg-gray-bg dark:bg-dark py-6 px-3 z-50 transition-transform duration-300"
+  [class.open]="mobileOpen"
+>
+  <div class="flex items-center gap-3 mb-6 px-2">
+    <div class="w-11 h-11 bg-lime-accent rounded-2xl flex items-center justify-center shadow-sm flex-shrink-0">
+      <app-icon class="w-6 h-6 text-dark" name="logo" />
+    </div>
+    <span class="text-gray-800 dark:text-gray-200 font-bold text-base">Arca Desk</span>
+  </div>
+
+  <div class="flex flex-col gap-1 w-full">
+    @for (section of sections; track section.title) {
+      @if (!$first) {
+        <div class="my-2 px-3">
+          <p class="text-[9px] font-bold text-gray-400/60 uppercase tracking-widest mb-1">{{ section.title }}</p>
+          <div class="h-px bg-gray-300/20 dark:bg-gray-600/20"></div>
+        </div>
+      }
+
+      @for (item of section.items; track item.label) {
+        @if (item.children) {
+          <div class="w-full">
+            <button (click)="toggleDropdown(item.label)" class="h-11 w-full px-3 gap-3 rounded-2xl flex items-center text-gray-400 hover:bg-white/60 dark:hover:bg-dark-lighter hover:text-gray-600 dark:hover:text-gray-200 transition-all cursor-pointer">
+              <app-icon class="w-5 h-5" [name]="item.icon" />
+              <span class="text-sm font-medium whitespace-nowrap flex-1 text-left">{{ item.label }}</span>
+              <app-icon class="w-4 h-4 transition-transform duration-200" [class.rotate-180]="isDropdownOpen(item.label)" name="chevron-down" />
+            </button>
+            @if (isDropdownOpen(item.label)) {
+              <div class="ml-5 mt-1 flex flex-col gap-0.5">
+                @for (child of item.children; track child.label) {
+                  <a [routerLink]="child.route" routerLinkActive="!text-lime-accent !font-semibold" (click)="onNavClick()" class="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 py-1.5 px-3 rounded-lg hover:bg-white/40 dark:hover:bg-dark-lighter transition-colors cursor-pointer">{{ child.label }}</a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <a [routerLink]="item.route" routerLinkActive="!bg-white dark:!bg-dark-card !text-lime-accent !shadow-sm" (click)="onNavClick()" class="h-11 w-full px-3 gap-3 rounded-2xl flex items-center text-gray-400 hover:bg-white/60 dark:hover:bg-dark-lighter hover:text-gray-600 dark:hover:text-gray-200 transition-all cursor-pointer">
+            <app-icon class="w-5 h-5 flex-shrink-0" [name]="item.icon" />
+            <span class="text-sm font-medium whitespace-nowrap">{{ item.label }}</span>
+          </a>
+        }
+      }
+    }
+  </div>
+
+  <div class="mt-auto pt-4 px-2">
+    <button (click)="logout()" class="h-11 w-full px-3 gap-3 rounded-2xl flex items-center text-red-400 hover:bg-red-500/10 hover:text-red-500 transition-all cursor-pointer">
+      <app-icon class="w-5 h-5 flex-shrink-0" name="close" />
+      <span class="text-sm font-medium whitespace-nowrap">Sair</span>
+    </button>
+  </div>
+</nav>

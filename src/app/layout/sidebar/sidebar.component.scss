@@ -1,0 +1,71 @@
+// Desktop sidebar
+.sidebar-desktop {
+  display: none !important;
+  width: 72px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+
+  @media (min-width: 1024px) {
+    display: block !important;
+  }
+
+  &.expanded {
+    width: 208px;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  // Collapsed: center everything
+  &:not(.expanded) {
+    display: none !important;
+    @media (min-width: 1024px) {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+}
+
+// Mobile elements - hidden on desktop
+.sidebar-backdrop,
+.sidebar-mobile,
+.mobile-dock {
+  @media (min-width: 1024px) {
+    display: none !important;
+  }
+}
+
+// Mobile drawer slide
+.sidebar-mobile {
+  transform: translateX(-100%);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  &.open {
+    transform: translateX(0);
+  }
+}
+
+// Mobile bottom dock
+.dock-item {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9CA3AF;
+  transition: all 0.2s;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover, &:active {
+    background: rgba(200, 255, 0, 0.1);
+    color: #B8E600;
+  }
+}

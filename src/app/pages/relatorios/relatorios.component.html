@@ -1,0 +1,81 @@
+<app-page-header title="Relatorios" subtitle="Resumo de vendas e desempenho" />
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <app-card>
+    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Total Vendas</p>
+    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ totalVendas }}</p>
+  </app-card>
+  <app-card>
+    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Receita</p>
+    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ formatCurrency(totalReceita) }}</p>
+  </app-card>
+  <app-card>
+    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Lucro</p>
+    <p class="text-2xl font-bold text-lime-accent">{{ formatCurrency(totalLucro) }}</p>
+  </app-card>
+  <app-card>
+    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Participantes Ativos</p>
+    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ participantesAtivos }}</p>
+  </app-card>
+</div>
+
+<app-card padding="sm">
+  <div class="flex gap-1 mb-4">
+    <button
+      (click)="abaAtiva = 'participante'"
+      [class]="abaAtiva === 'participante'
+        ? 'h-9 px-4 rounded-lg bg-lime-accent text-dark font-semibold text-sm'
+        : 'h-9 px-4 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-card text-sm font-medium transition-colors'"
+    >Por Participante</button>
+    <button
+      (click)="abaAtiva = 'produto'"
+      [class]="abaAtiva === 'produto'
+        ? 'h-9 px-4 rounded-lg bg-lime-accent text-dark font-semibold text-sm'
+        : 'h-9 px-4 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-card text-sm font-medium transition-colors'"
+    >Por Produto</button>
+  </div>
+
+  <div class="overflow-x-auto">
+    @if (abaAtiva === 'participante') {
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-border dark:border-dark-card">
+            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Nome</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Total Gasto</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Qtd Compras</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of porParticipante; track r.nome) {
+            <tr class="border-b border-gray-border/50 dark:border-dark-card/50">
+              <td class="px-4 py-3 text-gray-900 dark:text-white font-medium">{{ r.nome }}</td>
+              <td class="px-4 py-3 text-right text-gray-900 dark:text-white font-semibold">{{ formatCurrency(r.totalGasto) }}</td>
+              <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{{ r.totalCompras }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-border dark:border-dark-card">
+            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Produto</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Qtd Vendida</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Receita</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Lucro</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of porProduto; track r.nome) {
+            <tr class="border-b border-gray-border/50 dark:border-dark-card/50">
+              <td class="px-4 py-3 text-gray-900 dark:text-white font-medium">{{ r.nome }}</td>
+              <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{{ r.qtdVendida }}</td>
+              <td class="px-4 py-3 text-right text-gray-900 dark:text-white font-semibold">{{ formatCurrency(r.receita) }}</td>
+              <td class="px-4 py-3 text-right text-lime-accent font-semibold">{{ formatCurrency(r.lucro) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</app-card>

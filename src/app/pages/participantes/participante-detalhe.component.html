@@ -1,0 +1,211 @@
+<div class="mb-4">
+  <button (click)="voltar()" class="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">
+    <app-icon class="w-4 h-4" name="chevron-left" />
+    Voltar
+  </button>
+</div>
+
+@if (loading) {
+  <div class="flex items-center justify-center py-20">
+    <div class="w-6 h-6 animate-spin rounded-full border-2 border-lime-accent border-t-transparent"></div>
+  </div>
+} @else if (participante) {
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <div class="lg:col-span-1 space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-dark-lighter p-6 text-center">
+        <div class="w-16 h-16 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xl font-bold mx-auto mb-3">
+          {{ getInitials(participante.nome) }}
+        </div>
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ participante.nome }}</h2>
+        @if (participante.telefone) {
+          <p class="text-sm text-gray-400 mt-1">{{ participante.telefone }}</p>
+        }
+        <div class="mt-4 p-4 rounded-xl bg-gray-50 dark:bg-dark-card">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Saldo Disponivel</p>
+          <p class="text-3xl font-extrabold" [ngClass]="participante.saldo >= 0 ? 'text-lime-accent' : 'text-red-500'">
+            {{ formatCurrency(participante.saldo) }}
+          </p>
+        </div>
+        <button (click)="abrirRecarga()" class="mt-4 w-full h-10 bg-lime-accent text-dark font-semibold rounded-xl text-sm hover:bg-lime-accent/90 transition-colors">
+          Recarregar Saldo
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-dark-lighter p-5 space-y-3">
+        <h3 class="text-sm font-bold text-gray-900 dark:text-white">Resumo</h3>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-400">Total Gasto</span>
+          <span class="text-sm font-semibold text-red-500">{{ formatCurrency(totalGasto) }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-400">Total Recarregado</span>
+          <span class="text-sm font-semibold text-green-500">{{ formatCurrency(totalRecarregado) }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-400">Compras Realizadas</span>
+          <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ vendas.length }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-400">Recargas</span>
+          <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ recargas.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2">
+      <div class="flex gap-1 mb-4">
+        <button (click)="tab = 'extrato'" class="px-4 py-2 rounded-xl text-xs font-semibold transition-colors"
+          [ngClass]="tab === 'extrato' ? 'bg-lime-accent text-dark' : 'bg-white dark:bg-dark-lighter text-gray-400 hover:text-gray-900 dark:hover:text-white'">
+          Extrato
+        </button>
+        <button (click)="tab = 'compras'" class="px-4 py-2 rounded-xl text-xs font-semibold transition-colors"
+          [ngClass]="tab === 'compras' ? 'bg-lime-accent text-dark' : 'bg-white dark:bg-dark-lighter text-gray-400 hover:text-gray-900 dark:hover:text-white'">
+          Compras ({{ vendas.length }})
+        </button>
+        <button (click)="tab = 'recargas'" class="px-4 py-2 rounded-xl text-xs font-semibold transition-colors"
+          [ngClass]="tab === 'recargas' ? 'bg-lime-accent text-dark' : 'bg-white dark:bg-dark-lighter text-gray-400 hover:text-gray-900 dark:hover:text-white'">
+          Recargas ({{ recargas.length }})
+        </button>
+      </div>
+
+      @if (tab === 'extrato') {
+        <div class="rounded-2xl bg-white dark:bg-dark-lighter overflow-hidden">
+          @if (extrato.length === 0) {
+            <div class="p-8 text-center text-sm text-gray-400">Nenhuma movimentacao</div>
+          } @else {
+            <div class="divide-y divide-gray-border/50 dark:divide-dark-card/50">
+              @for (item of extrato; track $index) {
+                <div class="px-5 py-3.5 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+                      [ngClass]="item.tipo === 'entrada' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'">
+                      <app-icon class="w-4 h-4" [ngClass]="item.tipo === 'entrada' ? 'text-green-500' : 'text-red-500'"
+                        [name]="item.tipo === 'entrada' ? 'arrow-down' : 'arrow-up'" />
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-900 dark:text-white">{{ item.descricao }}</p>
+                      <p class="text-[10px] text-gray-400">{{ formatDate(item.dataHora) }}</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold" [ngClass]="item.tipo === 'entrada' ? 'text-green-500' : 'text-red-500'">
+                    {{ item.tipo === 'entrada' ? '+' : '-' }}{{ formatCurrency(item.valor) }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (tab === 'compras') {
+        <div class="rounded-2xl bg-white dark:bg-dark-lighter overflow-hidden">
+          @if (vendas.length === 0) {
+            <div class="p-8 text-center text-sm text-gray-400">Nenhuma compra realizada</div>
+          } @else {
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-border dark:border-dark-card">
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Compra</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Data</th>
+                  <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Itens</th>
+                  <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (v of vendas; track v.id) {
+                  <tr (click)="abrirVendaDetalhe(v)" class="border-b border-gray-border/50 dark:border-dark-card/50 hover:bg-gray-50 dark:hover:bg-dark-card/30 transition-colors cursor-pointer">
+                    <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">#{{ v.id }}</td>
+                    <td class="px-4 py-3 text-gray-400">{{ formatDate(v.dataHora) }}</td>
+                    <td class="px-4 py-3 text-right text-gray-400">{{ v.itens?.length || 0 }}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-red-500">{{ formatCurrency(v.total) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+
+      @if (tab === 'recargas') {
+        <div class="rounded-2xl bg-white dark:bg-dark-lighter overflow-hidden">
+          @if (recargas.length === 0) {
+            <div class="p-8 text-center text-sm text-gray-400">Nenhuma recarga realizada</div>
+          } @else {
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-border dark:border-dark-card">
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Data</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Operador</th>
+                  <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of recargas; track r.id) {
+                  <tr class="border-b border-gray-border/50 dark:border-dark-card/50">
+                    <td class="px-4 py-3 text-gray-900 dark:text-white">{{ formatDate(r.dataHora) }}</td>
+                    <td class="px-4 py-3 text-gray-400">{{ r.usuarioNome || '-' }}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-green-500">+{{ formatCurrency(r.valor) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (recargaAberta && participante) {
+  <app-modal-wrapper title="Recarregar Saldo" [subtitle]="participante.nome" type="drawer" (closed)="recargaAberta = false">
+    <div class="px-6 py-5 space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Saldo Atual</label>
+        <p class="text-lg font-bold text-gray-900 dark:text-white">{{ formatCurrency(participante.saldo) }}</p>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Valor da Recarga</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">R$</span>
+          <input type="number" [(ngModel)]="recargaValor" step="0.01"
+            class="w-full h-10 rounded-xl border border-gray-border dark:border-dark-card bg-gray-50 dark:bg-dark-card pl-9 pr-3 text-sm text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-lime-accent/30 focus:border-lime-accent" />
+        </div>
+      </div>
+      @if (recargaValor > 0) {
+        <p class="text-sm text-gray-500 dark:text-gray-400">Novo saldo: <span class="font-semibold text-lime-accent">{{ formatCurrency(participante.saldo + recargaValor) }}</span></p>
+      }
+      <div class="flex gap-3 pt-2">
+        <button (click)="recargaAberta = false" class="flex-1 h-10 rounded-xl border border-gray-border dark:border-dark-card text-sm font-medium text-gray-600 dark:text-gray-300">
+          Cancelar
+        </button>
+        <button (click)="confirmarRecarga()" [disabled]="recargaValor <= 0" class="flex-1 h-10 bg-lime-accent text-dark font-semibold rounded-xl text-sm disabled:opacity-40">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </app-modal-wrapper>
+}
+
+@if (vendaDetalheAberta && vendaSelecionada) {
+  <app-modal-wrapper [title]="'Compra #' + vendaSelecionada.id" type="drawer" (closed)="vendaDetalheAberta = false">
+    <div class="px-6 py-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-gray-400">{{ formatDate(vendaSelecionada.dataHora) }}</span>
+        <span class="text-sm font-bold text-red-500">{{ formatCurrency(vendaSelecionada.total) }}</span>
+      </div>
+      <div class="space-y-2">
+        @for (item of vendaSelecionada.itens; track $index) {
+          <div class="flex items-center justify-between py-2 border-b border-gray-border/50 dark:border-dark-card/50 last:border-0">
+            <div>
+              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ item.produtoNome }}</p>
+              <p class="text-[10px] text-gray-400">{{ item.quantidade }}x {{ formatCurrency(item.precoUnitario) }}</p>
+            </div>
+            <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ formatCurrency(item.subtotal) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </app-modal-wrapper>
+}
